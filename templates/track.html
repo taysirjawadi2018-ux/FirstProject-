@@ -1,0 +1,96 @@
+{% extends "base.html" %}
+
+{% block title %}Track Request — Watiq{% endblock %}
+
+{% block content %}
+
+<a href="#main-content" class="skip-link">Skip to main content</a>
+
+<!-- ACCESSIBILITY TOOLBAR -->
+<div class="accessibility-bar" role="toolbar" aria-label="Accessibility options">
+    <span>Accessibility:</span>
+    <button class="a11y-btn" id="highContrastBtn" aria-label="Toggle high contrast mode" aria-pressed="false">&#128306; High Contrast</button>
+    <button class="a11y-btn" id="largeTextBtn" aria-label="Toggle large text mode" aria-pressed="false">&#128292; Large Text</button>
+    <button class="a11y-btn" id="signLanguageBtn" aria-label="Toggle sign language videos" aria-pressed="false">&#129306; Sign Language</button>
+</div>
+
+<header>
+    <nav class="navbar" role="navigation" aria-label="Main navigation">
+        <div class="logo">
+            <img src="{{ url_for('static', filename='images/logo.jpeg') }}" alt="Watiq logo">
+            <span>Watiq</span>
+            <img src="https://flagcdn.com/w80/tn.png" alt="Tunisia Flag" class="tunisia-flag">
+        </div>
+        <ul>
+            <li><a href="/">Home</a></li>
+            <li><a href="/dashboard">Dashboard</a></li>
+            <li><a href="#" onclick="openRequestModal(event)">New Request</a></li>
+            {% if user %}
+            <li><a href="/logout">Logout</a></li>
+            {% else %}
+            <li><a href="#" onclick="openAuthModal(event)">Login</a></li>
+            {% endif %}
+        </ul>
+    </nav>
+</header>
+
+<main id="main-content">
+    <div class="track-container">
+        <h1>Request Tracking</h1>
+        <p>View the status and details of your government service request.</p>
+
+        <div class="track-result">
+            <h3>&#128269; Request Details</h3>
+            <div class="track-detail">
+                <span>Tracking ID</span>
+                <span>{{ request_data.tracking_id }}</span>
+            </div>
+            <div class="track-detail">
+                <span>Service Type</span>
+                <span>{{ request_data.service_type.replace('_', ' ').title() }}</span>
+            </div>
+            <div class="track-detail">
+                <span>Phone Number</span>
+                <span>{{ request_data.phone }}</span>
+            </div>
+            <div class="track-detail">
+                <span>Status</span>
+                <span class="status-badge status-{{ request_data.status.lower() }}">{{ request_data.status }}</span>
+            </div>
+            <div class="track-detail">
+                <span>Submitted On</span>
+                <span>{{ request_data.created_at }}</span>
+            </div>
+            {% if request_data.details %}
+            <div class="track-detail">
+                <span>Details</span>
+                <span>{{ request_data.details }}</span>
+            </div>
+            {% endif %}
+        </div>
+
+        <div style="margin-top: 30px;">
+            <a href="/" class="secondary" style="text-decoration:none;display:inline-block;">&#8592; Back to Home</a>
+            {% if user %}
+            <a href="/dashboard" class="primary" style="text-decoration:none;display:inline-block;margin-left:10px;">Go to Dashboard &#8594;</a>
+            {% endif %}
+        </div>
+    </div>
+</main>
+
+<footer>
+    <div class="footer-content">
+        <div class="footer-brand">
+            <h3>Watiq</h3>
+            <p>Digital public services for every Tunisian citizen.</p>
+        </div>
+        <div class="footer-links">
+            <a href="#">Privacy</a>
+            <a href="#">Terms</a>
+            <a href="#">Contact</a>
+        </div>
+    </div>
+    <p class="copyright">Watiq &copy; 2026 &mdash; Made with &#128156; in Tunisia</p>
+</footer>
+
+{% endblock %}

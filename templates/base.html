@@ -1,0 +1,682 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>{% block title %}Watiq — Digital Public Services for Tunisia{% endblock %}</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Poppins', sans-serif; }
+body { background: #F0FDFA; color: #1E293B; padding-top: 130px; }
+
+/* FLASH MESSAGES */
+.flash-messages { position: fixed; top: 90px; right: 20px; z-index: 9999; max-width: 400px; }
+.flash { padding: 15px 20px; border-radius: 12px; margin-bottom: 10px; font-size: 14px; font-weight: 500; animation: flashIn 0.4s ease; box-shadow: 0 4px 15px rgba(0,0,0,0.1); }
+.flash.success { background: #D1FAE5; color: #065F46; border-left: 4px solid #10B981; }
+.flash.error { background: #FEE2E2; color: #991B1B; border-left: 4px solid #EF4444; }
+.flash.warning { background: #FEF3C7; color: #92400E; border-left: 4px solid #F59E0B; }
+.flash.info { background: #DBEAFE; color: #1E40AF; border-left: 4px solid #3B82F6; }
+@keyframes flashIn { from { opacity: 0; transform: translateX(20px); } to { opacity: 1; transform: translateX(0); } }
+
+/* FORM ERRORS */
+.form-error { background: #FEE2E2; color: #991B1B; padding: 12px 16px; border-radius: 10px; font-size: 14px; margin-bottom: 15px; border-left: 3px solid #EF4444; }
+
+/* WELCOME OVERLAY */
+.welcome-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; z-index: 10000; display: flex; align-items: center; justify-content: center; overflow: hidden; transition: opacity 0.6s ease; }
+.welcome-overlay.hidden { opacity: 0; pointer-events: none; }
+.welcome-video-container { position: absolute; top: 0; left: 0; width: 100%; height: 100%; background: linear-gradient(135deg, #5B21B6 0%, #7C3AED 50%, #1E293B 100%); }
+.welcome-overlay-dark { position: absolute; top: 0; left: 0; width: 100%; height: 100%; background: linear-gradient(135deg, rgba(124,58,237,0.75) 0%, rgba(91,33,182,0.65) 50%, rgba(30,41,59,0.8) 100%); z-index: 2; }
+.welcome-close { position: absolute; top: 25px; right: 25px; z-index: 4; background: rgba(255,255,255,0.15); color: white; border: 1px solid rgba(255,255,255,0.3); width: 45px; height: 45px; border-radius: 50%; font-size: 20px; cursor: pointer; display: flex; align-items: center; justify-content: center; transition: all 0.3s ease; backdrop-filter: blur(5px); }
+.welcome-close:hover, .welcome-close:focus { background: rgba(255,255,255,0.3); transform: rotate(90deg); outline: 2px solid white; outline-offset: 2px; }
+.welcome-countdown { position: absolute; top: 25px; left: 25px; z-index: 4; background: rgba(255,255,255,0.1); color: rgba(255,255,255,0.8); border: 1px solid rgba(255,255,255,0.2); padding: 10px 18px; border-radius: 50px; font-size: 14px; font-weight: 500; backdrop-filter: blur(5px); display: flex; align-items: center; gap: 8px; }
+.welcome-countdown .timer { color: #F9A8D4; font-weight: 700; font-size: 16px; min-width: 22px; text-align: center; transition: color 0.3s; }
+.welcome-countdown .timer.urgent { color: #F87171; }
+.welcome-content { position: relative; z-index: 3; text-align: center; color: white; padding: 40px; max-width: 600px; animation: welcomeFadeIn 1s ease 0.3s both; }
+@keyframes welcomeFadeIn { from { opacity: 0; transform: translateY(30px); } to { opacity: 1; transform: translateY(0); } }
+.welcome-content h1 { font-size: 48px; font-weight: 700; margin-bottom: 15px; text-shadow: 0 4px 20px rgba(0,0,0,0.3); }
+.welcome-content p { font-size: 20px; color: rgba(255,255,255,0.9); margin-bottom: 40px; line-height: 1.6; }
+.welcome-btn { background: white; color: #7C3AED; border: none; padding: 18px 40px; border-radius: 16px; font-size: 20px; font-weight: 600; cursor: pointer; display: inline-flex; align-items: center; gap: 12px; transition: all 0.3s ease; box-shadow: 0 10px 40px rgba(0,0,0,0.2); margin-bottom: 20px; }
+.welcome-btn:hover, .welcome-btn:focus { transform: translateY(-3px) scale(1.05); box-shadow: 0 15px 50px rgba(0,0,0,0.3); outline: 3px solid #A78BFA; outline-offset: 3px; }
+.welcome-btn span { font-size: 28px; }
+.welcome-skip { display: block; margin: 0 auto; background: transparent; color: rgba(255,255,255,0.7); border: none; font-size: 15px; cursor: pointer; padding: 10px 20px; transition: all 0.3s ease; text-decoration: underline; text-underline-offset: 4px; }
+.welcome-skip:hover, .welcome-skip:focus { color: white; outline: 2px solid rgba(255,255,255,0.5); outline-offset: 2px; border-radius: 8px; text-decoration: none; }
+
+/* SKIP LINK */
+.skip-link { position: absolute; top: -50px; left: 0; background: #7C3AED; color: white; padding: 12px 20px; text-decoration: none; border-radius: 0 0 12px 0; z-index: 10000; font-weight: 500; transition: top 0.3s; }
+.skip-link:focus { top: 0; outline: 3px solid white; outline-offset: -3px; }
+
+/* ACCESSIBILITY TOOLBAR */
+.accessibility-bar { position: fixed; top: 0; left: 0; width: 100%; background: #1E293B; color: white; padding: 8px 8%; display: flex; align-items: center; gap: 15px; z-index: 1001; font-size: 13px; }
+.accessibility-bar span { font-weight: 500; margin-right: 10px; }
+.a11y-btn { background: rgba(255,255,255,0.1); color: white; border: 1px solid rgba(255,255,255,0.2); padding: 6px 14px; border-radius: 8px; cursor: pointer; font-size: 12px; transition: 0.3s; }
+.a11y-btn:hover, .a11y-btn:focus { background: rgba(255,255,255,0.2); outline: 2px solid #A78BFA; outline-offset: 2px; }
+
+/* SIGN LANGUAGE */
+.sign-bar { display: none; background: linear-gradient(135deg, #EDE9FE 0%, #FCE7F3 100%); border-top: 3px solid #7C3AED; border-bottom: 3px solid #7C3AED; padding: 25px 8%; position: relative; }
+.sign-bar.active { display: block; }
+.sign-bar-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 20px; }
+.sign-bar-title { display: flex; align-items: center; gap: 12px; font-size: 18px; font-weight: 600; color: #7C3AED; }
+.sign-bar-title span { font-size: 28px; }
+.sign-bar-desc { color: #64748B; font-size: 14px; }
+.sign-video-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 20px; }
+.sign-video-item { background: white; border-radius: 16px; overflow: hidden; box-shadow: 0 4px 15px rgba(0,0,0,0.06); border: 1px solid #DDD6FE; transition: 0.3s; }
+.sign-video-item:hover { transform: translateY(-4px); box-shadow: 0 8px 25px rgba(124,58,237,0.12); }
+.sign-video-item video { width: 100%; height: 160px; object-fit: cover; background: #1E293B; }
+.sign-video-item .sign-caption { padding: 12px 16px; font-size: 13px; font-weight: 500; color: #7C3AED; text-align: center; background: #FAF5FF; border-top: 1px solid #EDE9FE; }
+
+/* HELP BUTTON */
+.help-button { position: fixed; bottom: 30px; right: 30px; background: #C4B5FD; color: #5B21B6; padding: 15px 25px; border-radius: 50px; text-decoration: none; font-weight: 500; box-shadow: 0 5px 20px rgba(196,181,253,0.4); display: flex; align-items: center; gap: 8px; transition: 0.3s; z-index: 999; }
+.help-button:hover, .help-button:focus { background: #A78BFA; color: white; transform: translateY(-3px); outline: 2px solid white; outline-offset: 2px; }
+.help-button span { font-size: 20px; }
+
+/* NAVBAR */
+.navbar { position: fixed; top: 40px; left: 0; width: 100%; display: flex; justify-content: space-between; align-items: center; padding: 15px 8%; background: rgba(167,139,250,0.25); backdrop-filter: blur(10px); border-bottom: 1px solid rgba(167,139,250,0.2); box-shadow: 0 4px 20px rgba(167,139,250,0.15); z-index: 1000; }
+.logo { display: flex; align-items: center; gap: 10px; font-weight: 600; color: #7C3AED; }
+.logo img { width: 45px; height: 45px; border-radius: 50%; object-fit: cover; transition: 0.3s ease; filter: brightness(0.95); border: 2px solid rgba(124,58,237,0.2); }
+.logo img:hover { transform: scale(1.15); filter: brightness(1.1); box-shadow: 0 5px 20px rgba(124,58,237,0.3); }
+.tunisia-flag { width: 32px; height: 22px; border-radius: 4px; object-fit: cover; margin-left: 5px; box-shadow: 0 2px 5px rgba(0,0,0,0.1); }
+.navbar ul { display: flex; list-style: none; gap: 35px; }
+.navbar a { text-decoration: none; color: #7C3AED; font-weight: 500; transition: 0.3s; padding: 5px 10px; border-radius: 8px; }
+.navbar a:hover, .navbar a:focus { color: #5B21B6; background: rgba(124,58,237,0.1); outline: 2px solid #7C3AED; outline-offset: 2px; }
+.login-btn { background: #7C3AED; color: white; border: none; padding: 10px 22px; border-radius: 12px; cursor: pointer; transition: 0.3s; font-weight: 500; }
+.login-btn:hover, .login-btn:focus { background: #6D28D9; transform: translateY(-2px); box-shadow: 0 5px 15px rgba(124,58,237,0.3); outline: 2px solid white; outline-offset: 2px; }
+
+/* HERO */
+.hero { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; padding: 60px 8%; background: white; margin: 0 8% 30px; border-radius: 30px; box-shadow: 0 10px 40px rgba(139,92,246,0.08); }
+.hero-text { max-width: 600px; }
+.badge { display: inline-block; background: #EDE9FE; color: #7C3AED; padding: 8px 16px; border-radius: 50px; font-size: 13px; font-weight: 500; margin-bottom: 20px; }
+.hero h1 { font-size: 48px; line-height: 1.15; color: #1E293B; margin-bottom: 20px; font-weight: 700; }
+.highlight { color: #7C3AED; position: relative; }
+.highlight::after { content: ''; position: absolute; bottom: 5px; left: 0; width: 100%; height: 8px; background: rgba(167,139,250,0.3); border-radius: 4px; z-index: -1; }
+.hero p { font-size: 18px; color: #64748B; line-height: 1.8; margin-bottom: 30px; }
+.buttons { display: flex; gap: 15px; margin-bottom: 30px; }
+.primary { background: #8B5CF6; color: white; padding: 14px 30px; border: none; border-radius: 14px; cursor: pointer; transition: 0.3s; font-weight: 500; display: flex; align-items: center; gap: 8px; text-decoration: none; }
+.primary:hover, .primary:focus { background: #7C3AED; transform: translateY(-2px); box-shadow: 0 10px 25px rgba(139,92,246,0.3); outline: 2px solid #5B21B6; outline-offset: 2px; }
+.arrow { transition: 0.3s; }
+.primary:hover .arrow { transform: translateX(4px); }
+.secondary { background: white; color: #8B5CF6; border: 2px solid #8B5CF6; padding: 14px 30px; border-radius: 14px; cursor: pointer; transition: 0.3s; font-weight: 500; }
+.secondary:hover, .secondary:focus { background: #8B5CF6; color: white; transform: translateY(-2px); outline: 2px solid #5B21B6; outline-offset: 2px; }
+.trust-badges { display: flex; gap: 20px; font-size: 14px; color: #64748B; }
+.trust-badges span { display: flex; align-items: center; gap: 6px; }
+.hero-image { position: relative; }
+.hero-image img { width: 380px; border-radius: 24px; filter: drop-shadow(0 20px 40px rgba(139,92,246,0.12)); transition: 0.4s ease; }
+.hero-image::before { content: ''; position: absolute; top: -15px; left: -15px; width: 100%; height: 100%; background: linear-gradient(135deg, #F9A8D4 0%, #A78BFA 100%); border-radius: 24px; opacity: 0.15; z-index: -1; transition: 0.4s ease; }
+.hero-image:hover img { transform: translateY(-8px); filter: drop-shadow(0 30px 50px rgba(139,92,246,0.2)); }
+.hero-image:hover::before { top: -25px; left: -25px; opacity: 0.25; }
+
+/* STATS */
+.stats { display: flex; flex-wrap: wrap; justify-content: center; gap: 50px; padding: 60px 8%; background: linear-gradient(90deg, #8B5CF6, #A78BFA); }
+.stat { background: rgba(255,255,255,0.2); padding: 30px; border-radius: 20px; width: 250px; text-align: center; backdrop-filter: blur(10px); border: 1px solid rgba(255,255,255,0.3); }
+.stat h2 { color: white; font-size: 36px; margin-bottom: 10px; }
+.stat p { color: rgba(255,255,255,0.95); font-size: 16px; }
+
+/* HOW IT WORKS */
+.how-it-works { padding: 80px 8%; background: white; }
+.how-it-works h2 { text-align: center; margin-bottom: 50px; font-size: 36px; color: #7C3AED; }
+.steps { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 30px; }
+.step { text-align: center; padding: 30px; }
+.step-number { font-size: 48px; font-weight: 700; color: rgba(139,92,246,0.15); line-height: 1; margin-bottom: 15px; }
+.step h3 { color: #1E293B; margin-bottom: 10px; font-size: 20px; }
+.step p { color: #64748B; font-size: 15px; line-height: 1.6; }
+
+/* SERVICES */
+.services { padding: 80px 8%; }
+.services h2 { text-align: center; margin-bottom: 50px; font-size: 36px; color: #7C3AED; }
+.cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 25px; }
+.card { background: white; padding: 35px; border-radius: 20px; box-shadow: 0 5px 15px rgba(0,0,0,.05); transition: 0.3s; border: 1px solid #E0E7FF; text-align: center; cursor: pointer; }
+.card:hover, .card:focus { transform: translateY(-8px); box-shadow: 0 15px 30px rgba(139,92,246,0.1); border-color: #F9A8D4; outline: 2px solid #7C3AED; outline-offset: 2px; }
+.card-icon { font-size: 40px; margin-bottom: 20px; }
+.card h3 { color: #7C3AED; margin-bottom: 15px; font-size: 20px; }
+.card p { color: #64748B; line-height: 1.6; }
+
+/* MODAL */
+.modal-backdrop { display: none; position: fixed; inset: 0; background: rgba(30,41,59,0.55); backdrop-filter: blur(4px); z-index: 5000; align-items: center; justify-content: center; }
+.modal-backdrop.open { display: flex; }
+.modal { background: white; border-radius: 24px; padding: 50px 45px; width: 100%; max-width: 480px; box-shadow: 0 25px 60px rgba(124,58,237,0.2); position: relative; animation: modalIn 0.35s ease; }
+@keyframes modalIn { from { opacity: 0; transform: translateY(30px) scale(0.96); } to { opacity: 1; transform: translateY(0) scale(1); } }
+.modal-close { position: absolute; top: 18px; right: 18px; background: #F1F5F9; border: none; width: 36px; height: 36px; border-radius: 50%; font-size: 18px; cursor: pointer; color: #64748B; display: flex; align-items: center; justify-content: center; transition: 0.2s; }
+.modal-close:hover, .modal-close:focus { background: #EDE9FE; color: #7C3AED; outline: 2px solid #7C3AED; outline-offset: 2px; }
+.modal-tabs { display: flex; gap: 8px; margin-bottom: 32px; background: #F8FAFC; padding: 5px; border-radius: 12px; }
+.tab-btn { flex: 1; padding: 10px; border: none; border-radius: 9px; cursor: pointer; font-weight: 500; font-size: 14px; color: #64748B; background: transparent; transition: 0.2s; }
+.tab-btn.active { background: white; color: #7C3AED; box-shadow: 0 2px 8px rgba(124,58,237,0.12); }
+.tab-btn:focus { outline: 2px solid #7C3AED; outline-offset: 2px; }
+.tab-panel { display: none; }
+.tab-panel.active { display: block; }
+.modal h2 { font-size: 26px; color: #1E293B; margin-bottom: 6px; }
+.modal .modal-subtitle { color: #64748B; font-size: 14px; margin-bottom: 28px; }
+.form-group { margin-bottom: 20px; }
+.form-group label { display: block; font-size: 13px; font-weight: 600; color: #475569; margin-bottom: 7px; text-transform: uppercase; letter-spacing: 0.04em; }
+.form-group input, .form-group select, .form-group textarea { width: 100%; padding: 13px 16px; border: 1.5px solid #E2E8F0; border-radius: 12px; font-size: 15px; font-family: 'Poppins', sans-serif; color: #1E293B; background: #F8FAFC; transition: 0.2s; outline: none; }
+.form-group input:focus, .form-group select:focus, .form-group textarea:focus { border-color: #8B5CF6; background: white; box-shadow: 0 0 0 3px rgba(139,92,246,0.12); }
+.form-group textarea { resize: vertical; min-height: 90px; }
+.form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; }
+.form-submit { width: 100%; padding: 14px; background: #8B5CF6; color: white; border: none; border-radius: 14px; font-size: 16px; font-weight: 600; cursor: pointer; transition: 0.3s; margin-top: 8px; font-family: 'Poppins', sans-serif; }
+.form-submit:hover, .form-submit:focus { background: #7C3AED; transform: translateY(-2px); box-shadow: 0 8px 20px rgba(139,92,246,0.35); outline: 2px solid #5B21B6; outline-offset: 2px; }
+.form-divider { text-align: center; color: #94A3B8; font-size: 13px; margin: 18px 0; position: relative; }
+.form-divider::before, .form-divider::after { content: ''; position: absolute; top: 50%; width: 42%; height: 1px; background: #E2E8F0; }
+.form-divider::before { left: 0; }
+.form-divider::after { right: 0; }
+.form-success { display: none; text-align: center; padding: 30px 10px; }
+.form-success .success-icon { font-size: 56px; margin-bottom: 16px; }
+.form-success h3 { color: #1E293B; font-size: 22px; margin-bottom: 8px; }
+.form-success p { color: #64748B; font-size: 15px; line-height: 1.6; }
+.form-success .tracking-id { display: inline-block; margin-top: 16px; background: #EDE9FE; color: #7C3AED; padding: 8px 20px; border-radius: 50px; font-weight: 600; font-size: 14px; letter-spacing: 0.05em; }
+
+/* TESTIMONIAL */
+.testimonial { padding: 80px 8%; text-align: center; background: linear-gradient(135deg, #EDE9FE 0%, #FCE7F3 100%); margin: 0 8%; border-radius: 30px; position: relative; }
+.testimonial-container { position: relative; max-width: 700px; margin: 0 auto; height: 220px; overflow: hidden; }
+.quote-mark { font-size: 80px; color: rgba(139,92,246,0.2); line-height: 1; margin-bottom: -20px; }
+.testimonial-slide { position: absolute; width: 100%; opacity: 0; animation: slideRotate 15s infinite; }
+.testimonial-slide:nth-child(1) { animation-delay: 0s; }
+.testimonial-slide:nth-child(2) { animation-delay: 5s; }
+.testimonial-slide:nth-child(3) { animation-delay: 10s; }
+@keyframes slideRotate { 0% { opacity: 0; transform: translateY(20px); } 10% { opacity: 1; transform: translateY(0); } 30% { opacity: 1; transform: translateY(0); } 40% { opacity: 0; transform: translateY(-20px); } 100% { opacity: 0; transform: translateY(-20px); } }
+.quote-text { font-size: 22px; color: #1E293B; max-width: 600px; margin: 0 auto 25px; line-height: 1.6; font-style: italic; }
+.quote-author { display: flex; align-items: center; justify-content: center; gap: 15px; }
+.quote-author img { width: 50px; height: 50px; border-radius: 50%; object-fit: cover; }
+.quote-author div { text-align: left; }
+.quote-author strong { display: block; color: #1E293B; }
+.quote-author span { color: #64748B; font-size: 14px; }
+
+/* CTA */
+.cta { padding: 100px 8%; text-align: center; }
+.cta h2 { font-size: 40px; color: #1E293B; margin-bottom: 15px; }
+.cta p { color: #64748B; margin-bottom: 30px; font-size: 18px; }
+.large { padding: 16px 40px; font-size: 18px; }
+
+/* FOOTER */
+footer { background: rgba(167,139,250,0.25); backdrop-filter: blur(10px); color: #7C3AED; border-top: 1px solid rgba(167,139,250,0.2); padding: 50px 8% 30px; }
+.footer-content { display: flex; justify-content: space-between; align-items: center; margin-bottom: 30px; }
+.footer-brand h3 { font-size: 24px; margin-bottom: 8px; }
+.footer-brand p { color: #7C3AED; opacity: 0.8; font-size: 14px; }
+.footer-links { display: flex; gap: 25px; }
+.footer-links a { color: #7C3AED; text-decoration: none; font-size: 14px; transition: 0.3s; padding: 5px; border-radius: 6px; }
+.footer-links a:hover, .footer-links a:focus { color: #5B21B6; background: rgba(124,58,237,0.1); outline: 2px solid #7C3AED; outline-offset: 2px; }
+.copyright { text-align: center; padding-top: 20px; border-top: 1px solid rgba(167,139,250,0.2); font-size: 14px; opacity: 0.8; }
+
+/* HIGH CONTRAST */
+body.high-contrast { background: #000 !important; color: #fff !important; }
+body.high-contrast .card, body.high-contrast .hero, body.high-contrast .how-it-works { background: #111 !important; color: #fff !important; }
+body.high-contrast .card h3, body.high-contrast .hero h1, body.high-contrast .highlight, body.high-contrast .how-it-works h2, body.high-contrast .services h2 { color: #A78BFA !important; }
+body.high-contrast .card p, body.high-contrast .hero p, body.high-contrast .step p { color: #CBD5E1 !important; }
+body.high-contrast .navbar { background: #111 !important; border-color: #A78BFA !important; }
+body.high-contrast .sign-bar { background: #111 !important; border-color: #A78BFA !important; }
+body.high-contrast .sign-video-item { background: #1a1a1a !important; border-color: #A78BFA !important; }
+
+/* LARGE TEXT */
+body.large-text { font-size: 120%; }
+body.large-text .hero h1 { font-size: 56px; }
+body.large-text .card p, body.large-text .step p { font-size: 17px; }
+
+/* AUDIO DESCRIPTION */
+.audio-description { padding: 20px 8%; text-align: center; }
+.audio-btn { background: #EDE9FE; color: #7C3AED; border: 2px solid #7C3AED; padding: 12px 25px; border-radius: 12px; cursor: pointer; font-weight: 500; transition: 0.3s; }
+.audio-btn:hover, .audio-btn:focus { background: #7C3AED; color: white; outline: 2px solid #5B21B6; outline-offset: 2px; }
+
+/* DASHBOARD STYLES */
+.dashboard-container { padding: 40px 8%; max-width: 1200px; margin: 0 auto; }
+.dashboard-header { background: white; padding: 40px; border-radius: 24px; margin-bottom: 30px; box-shadow: 0 5px 20px rgba(139,92,246,0.08); }
+.dashboard-header h1 { color: #1E293B; font-size: 32px; margin-bottom: 10px; }
+.dashboard-header p { color: #64748B; }
+.stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 20px; margin-bottom: 30px; }
+.stat-card { background: white; padding: 25px; border-radius: 16px; box-shadow: 0 4px 15px rgba(0,0,0,0.05); text-align: center; border: 1px solid #E0E7FF; }
+.stat-card h3 { color: #7C3AED; font-size: 32px; margin-bottom: 5px; }
+.stat-card p { color: #64748B; font-size: 14px; }
+.requests-table { background: white; border-radius: 24px; padding: 30px; box-shadow: 0 5px 20px rgba(139,92,246,0.08); overflow-x: auto; }
+.requests-table h2 { color: #1E293B; margin-bottom: 20px; font-size: 24px; }
+table { width: 100%; border-collapse: collapse; }
+th, td { padding: 14px 16px; text-align: left; font-size: 14px; }
+th { background: #F8FAFC; color: #475569; font-weight: 600; text-transform: uppercase; font-size: 12px; letter-spacing: 0.05em; }
+td { border-bottom: 1px solid #E2E8F0; color: #1E293B; }
+tr:hover td { background: #FAF5FF; }
+.status-badge { padding: 6px 14px; border-radius: 50px; font-size: 12px; font-weight: 600; }
+.status-pending { background: #FEF3C7; color: #92400E; }
+.status-processing { background: #DBEAFE; color: #1E40AF; }
+.status-completed { background: #D1FAE5; color: #065F46; }
+.empty-state { text-align: center; padding: 60px 20px; color: #64748B; }
+.empty-state-icon { font-size: 48px; margin-bottom: 15px; }
+
+/* TRACK PAGE */
+.track-container { padding: 60px 8%; max-width: 600px; margin: 0 auto; text-align: center; }
+.track-container h1 { font-size: 36px; color: #1E293B; margin-bottom: 15px; }
+.track-container p { color: #64748B; margin-bottom: 30px; }
+.track-result { background: white; padding: 40px; border-radius: 24px; margin-top: 30px; box-shadow: 0 5px 20px rgba(139,92,246,0.08); text-align: left; }
+.track-result h3 { color: #7C3AED; margin-bottom: 20px; font-size: 20px; }
+.track-detail { display: flex; justify-content: space-between; padding: 12px 0; border-bottom: 1px solid #E2E8F0; }
+.track-detail:last-child { border-bottom: none; }
+.track-detail span:first-child { color: #64748B; font-size: 14px; }
+.track-detail span:last-child { color: #1E293B; font-weight: 500; font-size: 14px; }
+
+/* RESPONSIVE */
+@media (max-width: 768px) {
+    body { padding-top: 160px; }
+    .accessibility-bar { padding: 8px 5%; flex-wrap: wrap; }
+    .navbar { top: 70px; padding: 15px 5%; }
+    .hero { flex-direction: column; text-align: center; padding: 50px 5%; margin: 0 5% 20px; }
+    .hero h1 { font-size: 32px; }
+    .trust-badges { justify-content: center; }
+    .hero-image img { width: 280px; margin-top: 40px; }
+    .buttons { justify-content: center; }
+    .stats { flex-direction: column; align-items: center; gap: 25px; }
+    .stat { width: 100%; max-width: 300px; }
+    .testimonial { margin: 0 5%; }
+    .testimonial-container { height: 260px; }
+    .quote-text { font-size: 18px; }
+    .footer-content { flex-direction: column; gap: 20px; text-align: center; }
+    .help-button { padding: 12px 18px; font-size: 14px; }
+    .help-button span { font-size: 18px; }
+    .welcome-content h1 { font-size: 32px; }
+    .welcome-content p { font-size: 16px; }
+    .welcome-btn { padding: 15px 30px; font-size: 18px; }
+    .welcome-close { top: 15px; right: 15px; width: 40px; height: 40px; }
+    .welcome-countdown { top: 15px; left: 15px; padding: 8px 14px; font-size: 12px; }
+    .modal { padding: 40px 25px; margin: 15px; }
+    .form-row { grid-template-columns: 1fr; }
+    .sign-bar-header { flex-direction: column; gap: 8px; text-align: center; }
+    .sign-video-grid { grid-template-columns: 1fr; }
+    .dashboard-container { padding: 20px 5%; }
+    .stats-grid { grid-template-columns: 1fr; }
+    .requests-table { padding: 20px; }
+    table { font-size: 12px; }
+    th, td { padding: 10px 8px; }
+}
+</style>
+</head>
+<body>
+
+<!-- FLASH MESSAGES -->
+{% with messages = get_flashed_messages(with_categories=true) %}
+{% if messages %}
+<div class="flash-messages">
+{% for category, message in messages %}
+<div class="flash {{ category }}">{{ message }}</div>
+{% endfor %}
+</div>
+{% endif %}
+{% endwith %}
+
+{% block content %}{% endblock %}
+
+<script>
+// Auto-hide flash messages after 5 seconds
+setTimeout(() => {
+    document.querySelectorAll('.flash').forEach(el => {
+        el.style.opacity = '0';
+        el.style.transition = 'opacity 0.5s';
+        setTimeout(() => el.remove(), 500);
+    });
+}, 5000);
+
+// WELCOME OVERLAY
+let countdownInterval = null;
+let timeLeft = 15;
+
+function startCountdown() {
+    if (countdownInterval) return;
+    const timerEl = document.getElementById('timerValue');
+    countdownInterval = setInterval(() => {
+        timeLeft--;
+        if (timerEl) {
+            timerEl.textContent = timeLeft;
+            timerEl.classList.toggle('urgent', timeLeft <= 3);
+        }
+        if (timeLeft <= 0) closeWelcomeOverlay();
+    }, 1000);
+}
+
+function closeWelcomeOverlay() {
+    clearInterval(countdownInterval);
+    countdownInterval = null;
+    const overlay = document.getElementById('welcomeOverlay');
+    if (!overlay) return;
+    overlay.classList.add('hidden');
+    setTimeout(() => {
+        overlay.style.display = 'none';
+    }, 620);
+}
+
+function enableSignLanguage() {
+    document.querySelectorAll('.sign-inline').forEach(el => {
+        el.classList.add('active');
+        el.setAttribute('aria-hidden', 'false');
+    });
+    const signBar = document.getElementById('signBar');
+    if (signBar) {
+        signBar.classList.add('active');
+        signBar.setAttribute('aria-hidden', 'false');
+    }
+    const signBtn = document.getElementById('signLanguageBtn');
+    if (signBtn) signBtn.setAttribute('aria-pressed', 'true');
+    closeWelcomeOverlay();
+    localStorage.setItem('watiq_sign_language', 'enabled');
+}
+
+const closeOverlayBtn = document.getElementById('closeOverlayBtn');
+if (closeOverlayBtn) closeOverlayBtn.addEventListener('click', closeWelcomeOverlay);
+
+const skipBtn = document.getElementById('skipBtn');
+if (skipBtn) skipBtn.addEventListener('click', closeWelcomeOverlay);
+
+const startSignBtn = document.getElementById('startSignBtn');
+if (startSignBtn) startSignBtn.addEventListener('click', enableSignLanguage);
+
+// ACCESSIBILITY TOOLBAR
+const highContrastBtn = document.getElementById('highContrastBtn');
+if (highContrastBtn) {
+    highContrastBtn.addEventListener('click', function () {
+        const on = document.body.classList.toggle('high-contrast');
+        this.setAttribute('aria-pressed', on);
+        localStorage.setItem('watiq_high_contrast', on ? 'enabled' : '');
+    });
+}
+
+const largeTextBtn = document.getElementById('largeTextBtn');
+if (largeTextBtn) {
+    largeTextBtn.addEventListener('click', function () {
+        const on = document.body.classList.toggle('large-text');
+        this.setAttribute('aria-pressed', on);
+        localStorage.setItem('watiq_large_text', on ? 'enabled' : '');
+    });
+}
+
+const signLanguageBtn = document.getElementById('signLanguageBtn');
+if (signLanguageBtn) {
+    signLanguageBtn.addEventListener('click', function () {
+        const nowActive = !document.querySelector('.sign-inline.active');
+        document.querySelectorAll('.sign-inline').forEach(el => {
+            el.classList.toggle('active');
+            el.setAttribute('aria-hidden', nowActive ? 'false' : 'true');
+        });
+        const signBar = document.getElementById('signBar');
+        if (signBar) {
+            signBar.classList.toggle('active');
+            signBar.setAttribute('aria-hidden', nowActive ? 'false' : 'true');
+        }
+        this.setAttribute('aria-pressed', nowActive);
+        localStorage.setItem('watiq_sign_language', nowActive ? 'enabled' : '');
+    });
+}
+
+// MODAL HELPERS
+function openModal(id) {
+    const el = document.getElementById(id);
+    if (el) {
+        el.classList.add('open');
+        document.body.style.overflow = 'hidden';
+    }
+}
+
+function closeModal(id) {
+    const el = document.getElementById(id);
+    if (el) {
+        el.classList.remove('open');
+        document.body.style.overflow = '';
+    }
+}
+
+['authModal', 'requestModal', 'trackModal'].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) {
+        el.addEventListener('click', function (e) {
+            if (e.target === this) closeModal(id);
+        });
+    }
+});
+
+document.addEventListener('keydown', e => {
+    if (e.key === 'Escape') {
+        closeModal('authModal');
+        closeModal('requestModal');
+        closeModal('trackModal');
+    }
+});
+
+// AUTH MODAL
+function openAuthModal() { openModal('authModal'); }
+
+const navLoginBtn = document.getElementById('navLoginBtn');
+if (navLoginBtn) navLoginBtn.addEventListener('click', openAuthModal);
+
+const authModalClose = document.getElementById('authModalClose');
+if (authModalClose) authModalClose.addEventListener('click', () => closeModal('authModal'));
+
+function switchTab(tab) {
+    document.querySelectorAll('.tab-btn').forEach(btn => {
+        const isActive = btn.dataset.tab === tab;
+        btn.classList.toggle('active', isActive);
+        btn.setAttribute('aria-selected', isActive);
+    });
+    document.querySelectorAll('.tab-panel').forEach(panel => {
+        panel.classList.toggle('active', panel.id === 'panel-' + tab);
+    });
+    // Clear errors when switching tabs
+    const loginError = document.getElementById('loginError');
+    const registerError = document.getElementById('registerError');
+    if (loginError) { loginError.style.display = 'none'; loginError.textContent = ''; }
+    if (registerError) { registerError.style.display = 'none'; registerError.textContent = ''; }
+}
+
+document.querySelectorAll('.tab-btn').forEach(btn => {
+    btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+});
+
+// LOGIN with backend
+const loginSubmitBtn = document.getElementById('loginSubmitBtn');
+if (loginSubmitBtn) {
+    loginSubmitBtn.addEventListener('click', async () => {
+        const id = document.getElementById('login-id').value.trim();
+        const pwd = document.getElementById('login-password').value;
+        const errorEl = document.getElementById('loginError');
+
+        if (!id || !pwd) {
+            errorEl.textContent = 'Please fill in all fields.';
+            errorEl.style.display = 'block';
+            return;
+        }
+
+        try {
+            const response = await fetch('/login', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+                body: `cin=${encodeURIComponent(id)}&password=${encodeURIComponent(pwd)}`
+            });
+            const data = await response.json();
+
+            if (data.success) {
+                window.location.reload();
+            } else {
+                errorEl.textContent = data.message;
+                errorEl.style.display = 'block';
+            }
+        } catch (err) {
+            errorEl.textContent = 'An error occurred. Please try again.';
+            errorEl.style.display = 'block';
+        }
+    });
+}
+
+// REGISTER with backend
+const registerSubmitBtn = document.getElementById('registerSubmitBtn');
+if (registerSubmitBtn) {
+    registerSubmitBtn.addEventListener('click', async () => {
+        const first = document.getElementById('reg-first').value.trim();
+        const last = document.getElementById('reg-last').value.trim();
+        const cin = document.getElementById('reg-cin').value.trim();
+        const email = document.getElementById('reg-email').value.trim();
+        const pwd = document.getElementById('reg-password').value;
+        const errorEl = document.getElementById('registerError');
+
+        if (!first || !last || !cin || !email || !pwd) {
+            errorEl.textContent = 'Please fill in all fields.';
+            errorEl.style.display = 'block';
+            return;
+        }
+
+        if (cin.length !== 8 || !/^\d+$/.test(cin)) {
+            errorEl.textContent = 'CIN must be exactly 8 digits.';
+            errorEl.style.display = 'block';
+            return;
+        }
+
+        if (pwd.length < 8) {
+            errorEl.textContent = 'Password must be at least 8 characters.';
+            errorEl.style.display = 'block';
+            return;
+        }
+
+        try {
+            const response = await fetch('/register', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+                body: `first_name=${encodeURIComponent(first)}&last_name=${encodeURIComponent(last)}&cin=${encodeURIComponent(cin)}&email=${encodeURIComponent(email)}&password=${encodeURIComponent(pwd)}`
+            });
+            const data = await response.json();
+
+            if (data.success) {
+                window.location.reload();
+            } else {
+                errorEl.textContent = data.message;
+                errorEl.style.display = 'block';
+            }
+        } catch (err) {
+            errorEl.textContent = 'An error occurred. Please try again.';
+            errorEl.style.display = 'block';
+        }
+    });
+}
+
+// REQUEST MODAL
+function openRequestModal(e) {
+    if (e) e.preventDefault();
+    const form = document.getElementById('requestForm');
+    const success = document.getElementById('requestSuccess');
+    const error = document.getElementById('requestError');
+    if (form) form.style.display = 'block';
+    if (success) success.style.display = 'none';
+    if (error) { error.style.display = 'none'; error.textContent = ''; }
+    openModal('requestModal');
+}
+
+function openTrackModal(e) {
+    if (e) e.preventDefault();
+    const error = document.getElementById('trackError');
+    const result = document.getElementById('trackResult');
+    if (error) { error.style.display = 'none'; error.textContent = ''; }
+    if (result) result.style.display = 'none';
+    openModal('trackModal');
+}
+
+const requestModalClose = document.getElementById('requestModalClose');
+if (requestModalClose) requestModalClose.addEventListener('click', () => closeModal('requestModal'));
+
+const trackModalClose = document.getElementById('trackModalClose');
+if (trackModalClose) trackModalClose.addEventListener('click', () => closeModal('trackModal'));
+
+const heroGetStartedBtn = document.getElementById('heroGetStartedBtn');
+if (heroGetStartedBtn) heroGetStartedBtn.addEventListener('click', openRequestModal);
+
+const ctaRegisterBtn = document.getElementById('ctaRegisterBtn');
+if (ctaRegisterBtn) ctaRegisterBtn.addEventListener('click', openAuthModal);
+
+// SUBMIT REQUEST with backend
+const requestSubmitBtn = document.getElementById('requestSubmitBtn');
+if (requestSubmitBtn) {
+    requestSubmitBtn.addEventListener('click', async () => {
+        const type = document.getElementById('req-type').value;
+        const phone = document.getElementById('req-phone').value.trim();
+        const details = document.getElementById('req-details').value.trim();
+        const errorEl = document.getElementById('requestError');
+
+        if (!type || !phone) {
+            errorEl.textContent = 'Please fill in all required fields.';
+            errorEl.style.display = 'block';
+            return;
+        }
+
+        try {
+            const response = await fetch('/submit-request', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+                body: `service_type=${encodeURIComponent(type)}&phone=${encodeURIComponent(phone)}&details=${encodeURIComponent(details)}`
+            });
+            const data = await response.json();
+
+            if (data.success) {
+                document.getElementById('requestForm').style.display = 'none';
+                const successEl = document.getElementById('requestSuccess');
+                successEl.style.display = 'block';
+                document.getElementById('trackingId').textContent = 'Tracking ID: ' + data.tracking_id;
+
+                // Update stats
+                const statRequests = document.getElementById('statRequests');
+                if (statRequests) {
+                    const current = parseInt(statRequests.textContent) || 0;
+                    statRequests.textContent = current + 1;
+                }
+            } else {
+                errorEl.textContent = data.message;
+                errorEl.style.display = 'block';
+            }
+        } catch (err) {
+            errorEl.textContent = 'You must be logged in to submit a request.';
+            errorEl.style.display = 'block';
+        }
+    });
+}
+
+// TRACK REQUEST
+const trackSubmitBtn = document.getElementById('trackSubmitBtn');
+if (trackSubmitBtn) {
+    trackSubmitBtn.addEventListener('click', async () => {
+        const trackId = document.getElementById('track-id').value.trim();
+        const errorEl = document.getElementById('trackError');
+
+        if (!trackId) {
+            errorEl.textContent = 'Please enter a tracking ID.';
+            errorEl.style.display = 'block';
+            return;
+        }
+
+        window.location.href = '/track/' + encodeURIComponent(trackId);
+    });
+}
+
+// INIT ON LOAD
+window.addEventListener('DOMContentLoaded', () => {
+    const overlay = document.getElementById('welcomeOverlay');
+    const signEnabled = localStorage.getItem('watiq_sign_language') === 'enabled';
+
+    if (signEnabled) {
+        if (overlay) overlay.style.display = 'none';
+        document.querySelectorAll('.sign-inline').forEach(el => {
+            el.classList.add('active');
+            el.setAttribute('aria-hidden', 'false');
+        });
+        const signBar = document.getElementById('signBar');
+        if (signBar) {
+            signBar.classList.add('active');
+            signBar.setAttribute('aria-hidden', 'false');
+        }
+        const signBtn = document.getElementById('signLanguageBtn');
+        if (signBtn) signBtn.setAttribute('aria-pressed', 'true');
+    } else {
+        if (overlay) startCountdown();
+    }
+
+    if (localStorage.getItem('watiq_high_contrast') === 'enabled') {
+        document.body.classList.add('high-contrast');
+        const btn = document.getElementById('highContrastBtn');
+        if (btn) btn.setAttribute('aria-pressed', 'true');
+    }
+
+    if (localStorage.getItem('watiq_large_text') === 'enabled') {
+        document.body.classList.add('large-text');
+        const btn = document.getElementById('largeTextBtn');
+        if (btn) btn.setAttribute('aria-pressed', 'true');
+    }
+});
+</script>
+
+</body>
+</html>

@@ -1,0 +1,335 @@
+{% extends "base.html" %}
+
+{% block content %}
+<!-- WELCOME VIDEO OVERLAY -->
+<div class="welcome-overlay" id="welcomeOverlay" role="dialog" aria-modal="true" aria-label="Welcome to Watiq">
+    <div class="welcome-video-container">
+        <div class="welcome-overlay-dark"></div>
+    </div>
+    <div class="welcome-countdown" id="countdownTimer" aria-live="polite">
+        Auto-closing in <span class="timer" id="timerValue">15</span>s
+    </div>
+    <button class="welcome-close" id="closeOverlayBtn" aria-label="Close welcome screen">&#10005;</button>
+    <div class="welcome-content">
+        <h1>&#129306; Welcome to Watiq</h1>
+        <p>We support Sign Language for better accessibility</p>
+        <button class="welcome-btn" id="startSignBtn">
+            <span>&#129306;</span> Enable Sign Language
+        </button>
+        <button class="welcome-skip" id="skipBtn">Skip for now &#8594;</button>
+    </div>
+</div>
+
+<!-- LOGIN / REGISTER MODAL -->
+<div class="modal-backdrop" id="authModal" role="dialog" aria-modal="true" aria-label="Login or Register">
+    <div class="modal">
+        <button class="modal-close" id="authModalClose" aria-label="Close">&#10005;</button>
+        <div class="modal-tabs" role="tablist">
+            <button class="tab-btn active" role="tab" aria-selected="true" data-tab="login" id="tab-login">Login</button>
+            <button class="tab-btn" role="tab" aria-selected="false" data-tab="register" id="tab-register">Register</button>
+        </div>
+        <div class="tab-panel active" id="panel-login" role="tabpanel" aria-labelledby="tab-login">
+            <h2>Welcome back</h2>
+            <p class="modal-subtitle">Login to access your Watiq account</p>
+            <div id="loginError" class="form-error" style="display:none;"></div>
+            <div class="form-group">
+                <label for="login-id">National ID</label>
+                <input type="text" id="login-id" placeholder="Enter your national ID" autocomplete="username" maxlength="8">
+            </div>
+            <div class="form-group">
+                <label for="login-password">Password</label>
+                <input type="password" id="login-password" placeholder="&#8226;&#8226;&#8226;&#8226;&#8226;&#8226;&#8226;&#8226;" autocomplete="current-password">
+            </div>
+            <button class="form-submit" id="loginSubmitBtn">Login to Watiq &#8594;</button>
+            <div class="form-divider">or</div>
+            <p style="text-align:center;font-size:14px;color:#64748B;">
+                Don't have an account?
+                <button onclick="switchTab('register')" style="background:none;border:none;color:#7C3AED;font-weight:600;cursor:pointer;font-family:'Poppins',sans-serif;font-size:14px;">Register here</button>
+            </p>
+        </div>
+        <div class="tab-panel" id="panel-register" role="tabpanel" aria-labelledby="tab-register">
+            <h2>Create Account</h2>
+            <p class="modal-subtitle">Join thousands of Tunisian citizens on Watiq</p>
+            <div id="registerError" class="form-error" style="display:none;"></div>
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="reg-first">First Name</label>
+                    <input type="text" id="reg-first" placeholder="Ahmed" autocomplete="given-name">
+                </div>
+                <div class="form-group">
+                    <label for="reg-last">Last Name</label>
+                    <input type="text" id="reg-last" placeholder="Ben Ali" autocomplete="family-name">
+                </div>
+            </div>
+            <div class="form-group">
+                <label for="reg-cin">National ID (CIN)</label>
+                <input type="text" id="reg-cin" placeholder="12345678" maxlength="8">
+            </div>
+            <div class="form-group">
+                <label for="reg-email">Email Address</label>
+                <input type="email" id="reg-email" placeholder="ahmed@email.com" autocomplete="email">
+            </div>
+            <div class="form-group">
+                <label for="reg-password">Password</label>
+                <input type="password" id="reg-password" placeholder="Min. 8 characters" autocomplete="new-password">
+            </div>
+            <button class="form-submit" id="registerSubmitBtn">Create My Account &#8594;</button>
+        </div>
+    </div>
+</div>
+
+<!-- SERVICE REQUEST MODAL -->
+<div class="modal-backdrop" id="requestModal" role="dialog" aria-modal="true" aria-label="Submit a Service Request">
+    <div class="modal">
+        <button class="modal-close" id="requestModalClose" aria-label="Close">&#10005;</button>
+        <div id="requestForm">
+            <h2>Submit a Request</h2>
+            <p class="modal-subtitle">Fill in the details below and we will process your request</p>
+            <div id="requestError" class="form-error" style="display:none;"></div>
+            <div class="form-group">
+                <label for="req-type">Service Type</label>
+                <select id="req-type">
+                    <option value="">&#8212; Select a service &#8212;</option>
+                    <option value="birth">Birth Certificate</option>
+                    <option value="residence">Residence Certificate</option>
+                    <option value="criminal">Criminal Record Extract</option>
+                    <option value="id">National ID Renewal</option>
+                    <option value="passport">Passport Application</option>
+                    <option value="appointment">Office Appointment</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label for="req-phone">Phone Number</label>
+                <input type="tel" id="req-phone" placeholder="+216 XX XXX XXX" autocomplete="tel">
+            </div>
+            <div class="form-group">
+                <label for="req-details">Additional Details</label>
+                <textarea id="req-details" placeholder="Provide any extra information relevant to your request..."></textarea>
+            </div>
+            <button class="form-submit" id="requestSubmitBtn">Submit Request &#8594;</button>
+        </div>
+        <div class="form-success" id="requestSuccess">
+            <div class="success-icon">&#9989;</div>
+            <h3>Request Submitted!</h3>
+            <p>Your request has been received and is being processed. You will be notified by SMS when it is ready.</p>
+            <span class="tracking-id" id="trackingId"></span>
+            <p style="margin-top:15px;"><a href="/dashboard" class="primary" style="text-decoration:none;display:inline-block;">View My Dashboard &#8594;</a></p>
+        </div>
+    </div>
+</div>
+
+<!-- TRACK REQUEST MODAL -->
+<div class="modal-backdrop" id="trackModal" role="dialog" aria-modal="true" aria-label="Track Your Request">
+    <div class="modal">
+        <button class="modal-close" id="trackModalClose" aria-label="Close">&#10005;</button>
+        <h2>Track Your Request</h2>
+        <p class="modal-subtitle">Enter your tracking ID to check the status</p>
+        <div id="trackError" class="form-error" style="display:none;"></div>
+        <div class="form-group">
+            <label for="track-id">Tracking ID</label>
+            <input type="text" id="track-id" placeholder="WTQ-XXXXXX">
+        </div>
+        <button class="form-submit" id="trackSubmitBtn">Track Request &#8594;</button>
+        <div id="trackResult" style="display:none;margin-top:20px;padding:20px;background:#F0FDFA;border-radius:12px;">
+            <p><strong>Status:</strong> <span id="trackStatus"></span></p>
+            <p><strong>Service:</strong> <span id="trackService"></span></p>
+            <p><strong>Submitted:</strong> <span id="trackDate"></span></p>
+        </div>
+    </div>
+</div>
+
+<a href="#main-content" class="skip-link">Skip to main content</a>
+
+<!-- ACCESSIBILITY TOOLBAR -->
+<div class="accessibility-bar" role="toolbar" aria-label="Accessibility options">
+    <span>Accessibility:</span>
+    <button class="a11y-btn" id="highContrastBtn" aria-label="Toggle high contrast mode" aria-pressed="false">&#128306; High Contrast</button>
+    <button class="a11y-btn" id="largeTextBtn" aria-label="Toggle large text mode" aria-pressed="false">&#128292; Large Text</button>
+    <button class="a11y-btn" id="signLanguageBtn" aria-label="Toggle sign language videos" aria-pressed="false">&#129306; Sign Language</button>
+</div>
+
+<a href="#" class="help-button" aria-label="Open chat support">
+    <span>&#128172;</span> Need Help?
+</a>
+
+<header>
+    <nav class="navbar" role="navigation" aria-label="Main navigation">
+        <div class="logo">
+            <img src="{{ url_for('static', filename='images/logo.jpeg') }}" alt="Watiq logo">
+            <span>Watiq</span>
+            <img src="https://flagcdn.com/w80/tn.png" alt="Tunisia Flag" class="tunisia-flag">
+        </div>
+        <ul>
+            <li><a href="/">Home</a></li>
+            <li><a href="#" onclick="openRequestModal(event)">Services</a></li>
+            <li><a href="#how-it-works">About</a></li>
+            <li><a href="#" onclick="openTrackModal(event)">Track</a></li>
+        </ul>
+        {% if user %}
+        <div style="display:flex;align-items:center;gap:15px;">
+            <span style="color:#7C3AED;font-weight:500;font-size:14px;">Hello, {{ user.first_name }}!</span>
+            <a href="/dashboard" class="login-btn" style="text-decoration:none;">Dashboard</a>
+            <a href="/logout" class="secondary" style="text-decoration:none;padding:10px 22px;font-size:14px;">Logout</a>
+        </div>
+        {% else %}
+        <button class="login-btn" id="navLoginBtn" aria-label="Login to your Watiq account">Login</button>
+        {% endif %}
+    </nav>
+</header>
+
+<main id="main-content">
+
+    <!-- SIGN LANGUAGE BAR -->
+    <div class="sign-bar" id="signBar" aria-hidden="true">
+        <div class="sign-bar-header">
+            <div class="sign-bar-title"><span>&#129306;</span> Sign Language Support</div>
+            <div class="sign-bar-desc">All videos include captions. Click any video to play.</div>
+        </div>
+        <div class="sign-video-grid">
+            <div class="sign-video-item">
+                <div style="width:100%;height:160px;background:#1E293B;display:flex;align-items:center;justify-content:center;color:white;font-size:14px;">Sign Video Placeholder</div>
+                <div class="sign-caption">How to Create an Account</div>
+            </div>
+            <div class="sign-video-item">
+                <div style="width:100%;height:160px;background:#1E293B;display:flex;align-items:center;justify-content:center;color:white;font-size:14px;">Sign Video Placeholder</div>
+                <div class="sign-caption">How to Submit a Request</div>
+            </div>
+            <div class="sign-video-item">
+                <div style="width:100%;height:160px;background:#1E293B;display:flex;align-items:center;justify-content:center;color:white;font-size:14px;">Sign Video Placeholder</div>
+                <div class="sign-caption">How to Upload Documents</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Audio Description -->
+    <div class="audio-description">
+        <button class="audio-btn" aria-label="Play audio description">
+            &#128266; Listen to Page Description
+        </button>
+    </div>
+
+    <!-- HERO -->
+    <section class="hero">
+        <div class="hero-text">
+            <div class="badge">&#127481;&#127475; Official Government Platform</div>
+            <h1>Trusted Government Services,<br><span class="highlight">Digitally Delivered</span></h1>
+            <p>Submit requests, manage documents, and schedule appointments online through one unified platform.</p>
+            <div class="buttons">
+                {% if user %}
+                <button class="primary" id="heroGetStartedBtn" aria-label="Submit a service request">
+                    Submit Request <span class="arrow">&#8594;</span>
+                </button>
+                {% else %}
+                <button class="primary" id="heroGetStartedBtn" aria-label="Get started with Watiq">
+                    Get Started <span class="arrow">&#8594;</span>
+                </button>
+                {% endif %}
+                <button class="secondary" onclick="openTrackModal(event)" aria-label="Track your request">Track Request</button>
+            </div>
+            <div class="trust-badges">
+                <span>&#128274; Secure</span>
+                <span>&#9889; Fast</span>
+                <span>&#127919; Accurate</span>
+            </div>
+        </div>
+        <div class="hero-image">
+            <img src="{{ url_for('static', filename='images/logo2.jpeg') }}" alt="Tunisian citizen using a tablet to access digital government services">
+        </div>
+    </section>
+
+    <!-- STATS -->
+    <section class="stats" aria-label="Platform statistics">
+        <div class="stat"><h2 id="statRequests">{{ stats.total_requests }}</h2><p>Requests Processed</p></div>
+        <div class="stat"><h2 id="statUsers">{{ stats.total_users }}</h2><p>Citizens Served</p></div>
+        <div class="stat"><h2>98%</h2><p>Satisfaction Rate</p></div>
+    </section>
+
+    <!-- HOW IT WORKS -->
+    <section class="how-it-works" id="how-it-works">
+        <h2>How It Works</h2>
+        <div class="steps">
+            <div class="step"><div class="step-number">01</div><h3>Create Account</h3><p>Register with your national ID in under 2 minutes.</p></div>
+            <div class="step"><div class="step-number">02</div><h3>Choose Service</h3><p>Select from 6 available government services.</p></div>
+            <div class="step"><div class="step-number">03</div><h3>Submit Online</h3><p>Upload documents and complete your request digitally.</p></div>
+            <div class="step"><div class="step-number">04</div><h3>Track & Receive</h3><p>Follow progress in real-time. Get notified when done.</p></div>
+        </div>
+    </section>
+
+    <!-- SERVICES -->
+    <section class="services">
+        <h2>Available Services</h2>
+        <div class="cards">
+            <div class="card" tabindex="0" onclick="openRequestModal(event)" onkeydown="if(event.key==='Enter')openRequestModal(event)">
+                <div class="card-icon">&#128203;</div>
+                <h3>Administrative Requests</h3>
+                <p>Submit official requests online without visiting offices.</p>
+            </div>
+            <div class="card" tabindex="0" onclick="openRequestModal(event)" onkeydown="if(event.key==='Enter')openRequestModal(event)">
+                <div class="card-icon">&#128193;</div>
+                <h3>Documents</h3>
+                <p>Upload and manage documents securely in one place.</p>
+            </div>
+            <div class="card" tabindex="0" onclick="openRequestModal(event)" onkeydown="if(event.key==='Enter')openRequestModal(event)">
+                <div class="card-icon">&#128197;</div>
+                <h3>Appointments</h3>
+                <p>Book appointments with any government office instantly.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- TESTIMONIALS -->
+    <section class="testimonial" aria-label="User testimonials">
+        <div class="testimonial-container">
+            <div class="quote-mark">&ldquo;</div>
+            <div class="testimonial-slide">
+                <p class="quote-text">I got my certificate in 2 days instead of 2 weeks. Watiq changed how I interact with government.</p>
+                <div class="quote-author">
+                    <img src="https://randomuser.me/api/portraits/women/44.jpg" alt="Fatima Ben Ali">
+                    <div><strong>Fatima Ben Ali</strong><span>Citizen, Tunis</span></div>
+                </div>
+            </div>
+            <div class="testimonial-slide">
+                <p class="quote-text">No more waiting in lines for hours. Everything is done from my phone now.</p>
+                <div class="quote-author">
+                    <img src="https://randomuser.me/api/portraits/men/32.jpg" alt="Ahmed Khelifi">
+                    <div><strong>Ahmed Khelifi</strong><span>Engineer, Sfax</span></div>
+                </div>
+            </div>
+            <div class="testimonial-slide">
+                <p class="quote-text">As a business owner, Watiq saves me countless hours every month.</p>
+                <div class="quote-author">
+                    <img src="https://randomuser.me/api/portraits/women/68.jpg" alt="Sarra Mejri">
+                    <div><strong>Sarra Mejri</strong><span>Entrepreneur, Sousse</span></div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- CTA -->
+    <section class="cta">
+        <h2>Ready to Go Paperless?</h2>
+        <p>Join thousands of Tunisians already using Watiq.</p>
+        {% if user %}
+        <button class="primary large" onclick="openRequestModal(event)" aria-label="Submit a service request">Submit a Request</button>
+        {% else %}
+        <button class="primary large" id="ctaRegisterBtn" aria-label="Create a free Watiq account">Create Free Account</button>
+        {% endif %}
+    </section>
+
+</main>
+
+<footer>
+    <div class="footer-content">
+        <div class="footer-brand">
+            <h3>Watiq</h3>
+            <p>Digital public services for every Tunisian citizen.</p>
+        </div>
+        <div class="footer-links">
+            <a href="#">Privacy</a>
+            <a href="#">Terms</a>
+            <a href="#">Contact</a>
+        </div>
+    </div>
+    <p class="copyright">Watiq &copy; 2026 &mdash; Made with &#128156; in Tunisia</p>
+</footer>
+{% endblock %}

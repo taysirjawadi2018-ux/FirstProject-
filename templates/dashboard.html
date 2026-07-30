@@ -1,0 +1,113 @@
+{% extends "base.html" %}
+
+{% block title %}Dashboard — Watiq{% endblock %}
+
+{% block content %}
+
+<a href="#main-content" class="skip-link">Skip to main content</a>
+
+<!-- ACCESSIBILITY TOOLBAR -->
+<div class="accessibility-bar" role="toolbar" aria-label="Accessibility options">
+    <span>Accessibility:</span>
+    <button class="a11y-btn" id="highContrastBtn" aria-label="Toggle high contrast mode" aria-pressed="false">&#128306; High Contrast</button>
+    <button class="a11y-btn" id="largeTextBtn" aria-label="Toggle large text mode" aria-pressed="false">&#128292; Large Text</button>
+    <button class="a11y-btn" id="signLanguageBtn" aria-label="Toggle sign language videos" aria-pressed="false">&#129306; Sign Language</button>
+</div>
+
+<header>
+    <nav class="navbar" role="navigation" aria-label="Main navigation">
+        <div class="logo">
+            <img src="{{ url_for('static', filename='images/logo.jpeg') }}" alt="Watiq logo">
+            <span>Watiq</span>
+            <img src="https://flagcdn.com/w80/tn.png" alt="Tunisia Flag" class="tunisia-flag">
+        </div>
+        <ul>
+            <li><a href="/">Home</a></li>
+            <li><a href="/dashboard">Dashboard</a></li>
+            <li><a href="#" onclick="openRequestModal(event)">New Request</a></li>
+            <li><a href="/logout">Logout</a></li>
+        </ul>
+        <span style="color:#7C3AED;font-weight:500;font-size:14px;">{{ user.first_name }} {{ user.last_name }}</span>
+    </nav>
+</header>
+
+<main id="main-content">
+    <div class="dashboard-container">
+        <div class="dashboard-header">
+            <h1>Welcome back, {{ user.first_name }}! &#128075;</h1>
+            <p>Here is an overview of your government service requests.</p>
+        </div>
+
+        <div class="stats-grid">
+            <div class="stat-card">
+                <h3>{{ requests|length }}</h3>
+                <p>Total Requests</p>
+            </div>
+            <div class="stat-card">
+                <h3>{{ requests|selectattr('status', 'equalto', 'Pending')|list|length }}</h3>
+                <p>Pending</p>
+            </div>
+            <div class="stat-card">
+                <h3>{{ requests|selectattr('status', 'equalto', 'Processing')|list|length }}</h3>
+                <p>Processing</p>
+            </div>
+            <div class="stat-card">
+                <h3>{{ requests|selectattr('status', 'equalto', 'Completed')|list|length }}</h3>
+                <p>Completed</p>
+            </div>
+        </div>
+
+        <div class="requests-table">
+            <h2>Your Requests</h2>
+            {% if requests %}
+            <table>
+                <thead>
+                    <tr>
+                        <th>Tracking ID</th>
+                        <th>Service Type</th>
+                        <th>Phone</th>
+                        <th>Status</th>
+                        <th>Submitted</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for req in requests %}
+                    <tr>
+                        <td><strong>{{ req.tracking_id }}</strong></td>
+                        <td>{{ req.service_type.replace('_', ' ').title() }}</td>
+                        <td>{{ req.phone }}</td>
+                        <td>
+                            <span class="status-badge status-{{ req.status.lower() }}">{{ req.status }}</span>
+                        </td>
+                        <td>{{ req.created_at }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+            {% else %}
+            <div class="empty-state">
+                <div class="empty-state-icon">&#128196;</div>
+                <h3>No requests yet</h3>
+                <p>You haven't submitted any service requests yet. Click "New Request" to get started!</p>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</main>
+
+<footer>
+    <div class="footer-content">
+        <div class="footer-brand">
+            <h3>Watiq</h3>
+            <p>Digital public services for every Tunisian citizen.</p>
+        </div>
+        <div class="footer-links">
+            <a href="#">Privacy</a>
+            <a href="#">Terms</a>
+            <a href="#">Contact</a>
+        </div>
+    </div>
+    <p class="copyright">Watiq &copy; 2026 &mdash; Made with &#128156; in Tunisia</p>
+</footer>
+
+{% endblock %}
