@@ -139,7 +139,7 @@ Tunisia has citizens with diverse abilities. Watiq was designed with accessibili
 
 ## Credits
 
-- Built by [YOUR NAME] as the final project for CS50's Introduction to Computer Science
+- Built by tayssir jaouadi as the final project for CS50's Introduction to Computer Science
 - Flag icons from [flagcdn.com](https://flagcdn.com)
 - Profile images from [randomuser.me](https://randomuser.me)
 - Font: Poppins from Google Fonts
