@@ -1,7 +1,5 @@
 # Watiq
 
-#### Video Demo: [YOUR_YOUTUBE_URL_HERE]
-
 #### Description:
 
 Watiq is a web-based platform designed to digitize paper-based government procedures in Tunisia. The current bureaucratic system requires citizens to fill out multiple paper forms, wait in long queues, and make multiple trips to government offices. Watiq addresses these issues by providing a digital solution for submitting administrative requests online, tracking their status, and receiving notifications when they are ready.
