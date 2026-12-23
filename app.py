@@ -102,7 +102,7 @@ def index():
             "SELECT * FROM users WHERE cin = ?", (session["user_cin"],)
         ).fetchone()
         conn.close()
-    return render_template("index.html", user=user)
+    return render_template("index.html", user=user, stats={})
 
 
 @app.route("/register", methods=["POST"])
